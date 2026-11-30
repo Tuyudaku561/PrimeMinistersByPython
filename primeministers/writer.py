@@ -54,7 +54,7 @@ class Writer(IO):
 		file.write('<tr>\n')
 
 		def write_name(index):
-			file.write('<td class="center-pink"><strong>' + str(names[index]) + '</strong></td>\n')
+			file.write('<td class="center-pink"><strong>' + self.html_canonical_string(str(names[index])) + '</strong></td>\n')
 
 		Interval(0, lambda index: index < len(names), lambda index: index + 1).for_each(write_name)
 		file.write('</tr>\n')
@@ -68,7 +68,7 @@ class Writer(IO):
 			file.write('<tr>\n')
 
 			def write_value(col_index):
-				file.write('<td class="' + td_class + '">' + str(values[col_index]) + '</td>\n')
+				file.write('<td class="' + td_class + '">' + self.html_canonical_string(str(values[col_index])) + '</td>\n')
 
 			Interval(0, lambda col_index: col_index < len(values), lambda col_index: col_index + 1).for_each(write_value)
 			file.write('</tr>\n')
@@ -92,6 +92,7 @@ class Writer(IO):
 	def write_header(self, file):
 		"""ヘッダを書き出す。"""
 		title = self.attributes().title_string()
+		title = self.html_canonical_string(title)#セキュリティの無害化処理
 		file.write('<meta http-equiv="Content-Style-Type" content="text/css">\n')
 		file.write('<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n')
 		file.write('<meta http-equiv="Content-Script-Type" content="text/javascript">\n')
