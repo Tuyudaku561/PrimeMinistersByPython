@@ -12,6 +12,7 @@ import urllib.request
 
 from messaging import Condition, Interval
 from primeministers.io import IO
+
 from primeministers.reader import Reader  
 
 class Downloader(IO):
@@ -62,7 +63,7 @@ class Downloader(IO):
 
 		# 変更(#NOP): CSVダウンロード後にReaderでCSVをテーブルへ読み込み、取得した画像・縮小画像リストをダウンロードするよう実装
 		self.download_csv()
-		a_reader = Reader(self.table())
+		a_reader = Reader(self.table(),self._csv_filename)
 		a_reader.perform()
 		self.download_images(self.table().image_filenames())
 		self.download_images(self.table().thumbnail_filenames())
