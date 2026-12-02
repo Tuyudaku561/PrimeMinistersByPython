@@ -6,19 +6,16 @@ __author__ = 'AOKI Atsushi'
 __version__ = '1.0.7'
 __date__ = '2021/01/10 (Created: 2016/01/01)'
 
-# import datetime
-# import locale
+import datetime  # 変更: 在位日数計算のために有効化
 import os
 import os.path
-# import re
+import re  # 変更: 在位期間文字列から年月日を抽出するために有効化
 import subprocess
 
-# from PIL import Image
-
+from messaging import Condition, Interval, ValueHolder  # 変更: 制御構文の代替としてインポート
 from primeministers.downloader import Downloader
-# from csv2html.io import IO
 from primeministers.table import Table
-# from csv2html.tuple import Tuple
+from primeministers.tuple import Tuple  # 変更: 出力用レコード生成のために有効化
 from primeministers.writer import Writer
 
 # pylint: disable=R0201
@@ -38,12 +35,44 @@ class Translator:
 	def compute_string_of_days(self, period):
 		"""在位日数を計算して、それを文字列にして応答する。"""
 
-		return (lambda x: x)(period) # answer something
+		# 変更:「YYYY年M月D日〜YYYY年M月D日」から在位日数を計算
+		parts = period.split('〜')
+		start_nums = re.findall(r'\d+', parts[0])
+		start_date = datetime.date(int(start_nums[0]), int(start_nums[1]), int(start_nums[2]))
+
+		end_holder = ValueHolder(datetime.date.today())
+		end_str = parts[1].strip() if len(parts) > 1 else ''
+		end_nums = re.findall(r'\d+', end_str)
+		Condition(lambda: len(end_nums) >= 3).if_true(
+			lambda: end_holder.set(datetime.date(int(end_nums[0]), int(end_nums[1]), int(end_nums[2])))
+		)
+
+		days = (end_holder.get() - start_date).days + 1
+		return str(days)
 
 	def compute_string_of_image(self, a_tuple):
 		"""サムネイル画像から画像へ飛ぶためのHTML文字列を作成して、それを応答する。"""
 
-		return (lambda x: x)(a_tuple) # answer something
+		# 変更: サムネイル画像から元画像へリンクするHTMLタグを生成
+		input_keys = a_tuple.attributes().keys()
+		values = a_tuple.values()
+		image_file = values[input_keys.index('image')]
+		thumbnail_file = values[input_keys.index('thumbnail')]
+
+		base_directory = a_tuple.attributes().__class__.base_directory()
+		thumbnail_path = os.path.join(base_directory, thumbnail_file)
+		image_info = subprocess.check_output(
+			['sips', '-g', 'pixelWidth', '-g', 'pixelHeight', thumbnail_path],
+			text=True,
+		)
+		width, height = map(int, re.findall(r'pixel(?:Width|Height):\s*(\d+)', image_info))
+
+		alt_name = os.path.basename(thumbnail_file)
+		return (
+			f'<a href="{image_file}">'
+			f'<img class="borderless" src="{thumbnail_file}" width="{width}" height="{height}" alt="{alt_name}">'
+			f'</a>'
+		)
 
 	def execute(self):
 		"""CSVファイルをHTMLページへと変換する。"""
@@ -83,4 +112,44 @@ class Translator:
 	def translate(self):
 		"""CSVファイルを基にしたテーブルから、HTMLページを基にするテーブルに変換する。"""
 
-		(lambda x: x)(self) # NOP
+		# 変更 OP: 入力テーブルの属性名とタプル群を出力テーブル形式へ変換して格納
+		input_keys = self._input_table.attributes().keys()
+		input_names = self._input_table.attributes().names()
+		output_attributes = self._output_table.attributes()
+		output_keys = output_attributes.keys()
+		output_names = output_attributes.names()
+
+		#出力用の見出し行を構築
+		def set_output_name(col_index):
+			key = output_keys[col_index]
+			Condition(lambda: key == 'days').if_then_else(
+				lambda: output_names.__setitem__(col_index, '在位日数'),
+				lambda: output_names.__setitem__(col_index, input_names[input_keys.index(key)]),
+			)
+
+		Interval(0, lambda idx: idx < len(output_keys), lambda idx: idx + 1).for_each(set_output_name)
+
+		#各レコードTupleを出力用の列構成に変換
+		input_tuples = self._input_table.tuples()
+
+		def translate_tuple(row_index):
+			in_tuple = input_tuples[row_index]
+			in_values = in_tuple.values()
+			out_values = []
+
+			def append_col_value(col_index):
+				key = output_keys[col_index]
+				val_holder = ValueHolder('')
+				Condition(lambda: key == 'days').if_then_else(
+					lambda: val_holder.set(self.compute_string_of_days(in_values[input_keys.index('period')])),
+					lambda: Condition(lambda: key == 'image').if_then_else(
+						lambda: val_holder.set(self.compute_string_of_image(in_tuple)),
+						lambda: val_holder.set(in_values[input_keys.index(key)]),
+					),
+				)
+				out_values.append(val_holder.get())
+
+			Interval(0, lambda idx: idx < len(output_keys), lambda idx: idx + 1).for_each(append_col_value)
+			self._output_table.add(Tuple(output_attributes, out_values))
+
+		Interval(0, lambda idx: idx < len(input_tuples), lambda idx: idx + 1).for_each(translate_tuple)
