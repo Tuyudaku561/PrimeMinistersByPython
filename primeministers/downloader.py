@@ -11,8 +11,9 @@ import shutil
 import urllib.request
 
 from messaging import Condition, Interval
+from primeministers.attributes import AttributesForPrimeMinisters
 from primeministers.io import IO
-#from csv2html.reader import Reader
+from primeministers.reader import Reader
 
 class Downloader(IO):
 	"""ダウンローダ：CSVファイル・画像ファイル・サムネイル画像ファイルをダウンロードする。"""
@@ -56,7 +57,12 @@ class Downloader(IO):
 
 	def perform(self):
 		"""すべて（情報を記したCSVファイル・画像ファイル群・縮小画像ファイル群）をダウンロードする。"""
+		def download_all():
 		#OP変更 CSVダウンロード後、テーブルから取得した画像・サムネイルの各ファイル名をdownload_imagesへ渡すよう変更
-		self.download_csv()
-		self.download_images(self.table().image_filenames())
-		self.download_images(self.table().thumbnail_filenames())
+			self.download_csv()
+			a_reader = Reader(self.table())
+			a_reader.perform()
+			self.download_images(self.table().image_filenames())
+			self.download_images(self.table().thumbnail_filenames())
+
+		Condition(lambda: self.attributes().__class__ is AttributesForPrimeMinisters).if_true(download_all)
