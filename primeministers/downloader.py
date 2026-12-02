@@ -7,13 +7,12 @@ __version__ = '1.0.7'
 __date__ = '2021/01/10 (Created: 2016/01/01)'
 
 import os
-import shutil
+# import shutil
 import urllib.request
 
 from messaging import Condition, Interval
-from primeministers.attributes import AttributesForPrimeMinisters
 from primeministers.io import IO
-from primeministers.reader import Reader
+from primeministers.reader import Reader  
 
 class Downloader(IO):
 	"""ダウンローダ：CSVファイル・画像ファイル・サムネイル画像ファイルをダウンロードする。"""
@@ -22,12 +21,13 @@ class Downloader(IO):
 		"""ダウンローダのコンストラクタ。"""
 
 		super().__init__(input_table)
-		#OP変更 親クラスioでself.tableにinput_tableを保存するために追加処理を行わないようにする
+		# 変更(#NOP): 親クラスIOのコンストラクタでself._tableにinput_tableが設定されるため追加処理は行わない
 		self._csv_filename = None
 
 	def download_csv(self):
 		"""情報を記したCSVファイルをダウンロードする。"""
-	#OP変更 属性クラスから保存先ディレクトリとCSVのURLを取得し、urllib.request.urlretrieveで保存するよう変更
+
+		# 変更(#NOP): 属性クラスから保存先ディレクトリとCSVのURLを取得し、ローカルにダウンロード保存するよう実装
 		class_attributes = self.attributes().__class__
 		base_directory = class_attributes.base_directory()
 		csv_url = class_attributes.csv_url()
@@ -37,32 +37,32 @@ class Downloader(IO):
 
 	def download_images(self, image_filenames):
 		"""画像ファイル群または縮小画像ファイル群をダウンロードする。"""
-		#OP変更 for文の代わりにInterval.for_eachで要素を走査し、if文の代わりにCondition.if_trueで保存先フォルダ作成を行って画像をダウンロードするよう変更
+
+		# 変更(#NOP): for文の代わりにInterval.for_each、if文の代わりにCondition.if_trueを用いて画像を順次ダウンロードするよう実装
 		class_attributes = self.attributes().__class__
 		base_directory = class_attributes.base_directory()
 		base_url = class_attributes.base_url()
 
 		def download_one(index):
 			"""指定インデックスの画像ファイルを1件ダウンロードする。"""
+
 			rel_path = image_filenames[index]
 			dst_path = os.path.join(base_directory, rel_path)
 			dst_dir = os.path.dirname(dst_path)
-			Condition(lambda: dst_dir and not os.path.isdir(dst_dir)).if_true(
+			Condition(lambda: bool(dst_dir) and not os.path.isdir(dst_dir)).if_true(
 				lambda: os.makedirs(dst_dir, exist_ok=True)
 			)
 			src_url = base_url + rel_path
 			urllib.request.urlretrieve(src_url, dst_path)
 
-		Interval(0, lambda idx: idx < len(image_filenames), lambda idx: idx + 1).for_each(download_one)
+		Interval(0, lambda index: index < len(image_filenames), lambda index: index + 1).for_each(download_one)
 
 	def perform(self):
 		"""すべて（情報を記したCSVファイル・画像ファイル群・縮小画像ファイル群）をダウンロードする。"""
-		def download_all():
-		#OP変更 CSVダウンロード後、テーブルから取得した画像・サムネイルの各ファイル名をdownload_imagesへ渡すよう変更
-			self.download_csv()
-			a_reader = Reader(self.table())
-			a_reader.perform()
-			self.download_images(self.table().image_filenames())
-			self.download_images(self.table().thumbnail_filenames())
 
-		Condition(lambda: self.attributes().__class__ is AttributesForPrimeMinisters).if_true(download_all)
+		# 変更(#NOP): CSVダウンロード後にReaderでCSVをテーブルへ読み込み、取得した画像・縮小画像リストをダウンロードするよう実装
+		self.download_csv()
+		a_reader = Reader(self.table())
+		a_reader.perform()
+		self.download_images(self.table().image_filenames())
+		self.download_images(self.table().thumbnail_filenames())
