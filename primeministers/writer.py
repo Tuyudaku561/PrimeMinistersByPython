@@ -10,7 +10,7 @@ __date__ = '2021/01/10 (Created: 2016/01/01)'
 import os
 
 from primeministers.io import IO
-from messaging import  Interval
+from messaging import  Condition,Interval
 # pylint: disable=R0201
 # R0201: Method could be a function (no-self-use)
 
@@ -68,7 +68,14 @@ class Writer(IO):
 			file.write('<tr>\n')
 
 			def write_value(col_index):
-				file.write('<td class="' + td_class + '">' + self.html_canonical_string(str(values[col_index])) + '</td>\n')
+				keys = self.attributes().keys()
+				image_index = []
+				Condition(lambda: 'image' in keys).if_then_else(
+				lambda: image_index.append(keys.index('image')),
+				lambda: image_index.append(-1))
+				Condition(lambda: col_index == image_index[0]).if_then_else(#画像表示欄以外はサニタイズ
+					lambda: file.write('<td class="' + td_class + '">' + (str(values[col_index])) + '</td>\n'),
+					lambda: file.write('<td class="' + td_class + '">' + self.html_canonical_string(str(values[col_index])) + '</td>\n'))
 
 			Interval(0, lambda col_index: col_index < len(values), lambda col_index: col_index + 1).for_each(write_value)
 			file.write('</tr>\n')
