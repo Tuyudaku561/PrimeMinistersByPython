@@ -61,6 +61,7 @@ class Writer(IO):
 
 		# 2. タプル群（データ行）を書き出す
 		tuples = self.table().tuples()
+		keys = self.attributes().keys()
 
 		def write_tuple(row_index):
 			values = tuples[row_index].values()
@@ -68,7 +69,9 @@ class Writer(IO):
 			file.write('<tr>\n')
 
 			def write_value(col_index):
-				file.write('<td class="' + td_class + '">' + self.html_canonical_string(str(values[col_index])) + '</td>\n')
+				value = str(values[col_index])
+				cell_value = value if keys[col_index] == 'image' else self.html_canonical_string(value)
+				file.write('<td class="' + td_class + '">' + cell_value + '</td>\n')
 
 			Interval(0, lambda col_index: col_index < len(values), lambda col_index: col_index + 1).for_each(write_value)
 			file.write('</tr>\n')
