@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-from messaging import Condition, Interval, ValueHolder, ConditionSignal
+from messaging import Condition, Interval
 """CSV2HTML：総理大臣と徳川幕府の情報「CSV」からWebページ「HTML」を生成。"""
 __author__ = 'AOKI Atsushi'
 __version__ = '1.0.7'
@@ -19,13 +19,16 @@ class Table:
 	def __str__(self):
 		"""自分自身を文字列にして、それを応答する。"""
 
-		string = '0: ' + str(self.attributes())
-		countup_number = 1
-		for a_tuple in self._tuples:
-			string += '\n' + str(countup_number) + ': ' + str(a_tuple)
-			countup_number += 1
+		parts = ['0: ' + str(self.attributes())]
 
-		return string
+		def append_tuple(index):
+			parts.append('\n' + str(index + 1) + ': ' + str(self._tuples[index]))
+
+		Interval(0, lambda index: index < len(self._tuples), lambda index: index + 1).for_each(
+			append_tuple
+		)
+
+		return "".join(parts)
 
 	def add(self, a_tuple):
 		"""タプルを追加する。"""
@@ -37,32 +40,41 @@ class Table:
 
 		return self._attributes
 
+	def _filenames_for_key(self, filename_key):
+		"""指定キーに対応する、空でないファイル名群を応答する。"""
+
+		keys = self._attributes.keys()
+		filenames = []
+
+		def collect_filenames():
+			index = keys.index(filename_key)
+
+			def append_filename(tuple_index):
+				value = self._tuples[tuple_index].values()[index]
+				Condition(lambda: value is not None).if_true(
+					lambda: filenames.append(value)
+				)
+
+			Interval(
+				0,
+				lambda tuple_index: tuple_index < len(self._tuples),
+				lambda tuple_index: tuple_index + 1,
+			).for_each(append_filename)
+
+		Condition(lambda: filename_key in keys).if_true(collect_filenames)
+
+		return filenames
+
 	def image_filenames(self):#機能を実装11/15
 		"""画像ファイル群をリストにして応答する。"""
-		key = self._attributes.keys() 
-		if "image" not in key:
-			return[]
-		index = key.index("image")#imageのindexを取得
-		filenames = []#ここにimagefileを追加する
-		for a_tuple in self._tuples:
-			value = a_tuple.values()[index]
-			if value is not None:
-				filenames.append(value)
-		return filenames
+
+		return self._filenames_for_key("image")
 		#(lambda x: x)(self) # NOP
 
 	def thumbnail_filenames(self):#image_filenamesと同じ方法を採用11/15
 		"""縮小画像ファイル群をリストにして応答する。"""
-		key = self._attributes.keys() 
-		if "thumbnail" not in key:
-			return[]
-		index = key.index("thumbnail")#thumbnailのindexを取得
-		filenames = []#ここにthumbnailgfileを追加する
-		for a_tuple in self._tuples:
-			value = a_tuple.values()[index]
-			if value is not None:
-				filenames.append(value)
-		return filenames
+
+		return self._filenames_for_key("thumbnail")
 		#return (lambda x: x)(self) # answer something
 
 
