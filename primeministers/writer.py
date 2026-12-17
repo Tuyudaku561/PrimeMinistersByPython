@@ -10,7 +10,7 @@ __date__ = '2021/01/10 (Created: 2016/01/01)'
 import os
 
 from primeministers.io import IO
-from messaging import  Condition,Interval
+from messaging import Condition, Interval, ValueHolder
 # pylint: disable=R0201
 # R0201: Method could be a function (no-self-use)
 
@@ -64,7 +64,12 @@ class Writer(IO):
 
 		def write_tuple(row_index):
 			values = tuples[row_index].values()
-			td_class = 'center-blue' if row_index % 2 == 0 else 'center-yellow'
+			td_class_holder = ValueHolder('')
+			Condition(lambda: row_index % 2 == 0).if_then_else(
+				lambda: td_class_holder.set('center-blue'),
+				lambda: td_class_holder.set('center-yellow'),
+			)
+			td_class = td_class_holder.get()
 			file.write('<tr>\n')
 
 			def write_value(col_index):

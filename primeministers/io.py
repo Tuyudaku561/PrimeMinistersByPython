@@ -8,6 +8,9 @@ __date__ = '2021/01/10 (Created: 2016/01/01)'
 
 import csv
 
+from messaging import Interval
+
+
 class IO:
 	"""入出力：リーダ・ダウンローダ・ライタを抽象する。"""
 
@@ -48,12 +51,17 @@ class IO:
 			'\f' : '',
 		}
 
-		canonical_string =  "".join(
-			# tableにキーcharがあった場合は対応値、なかった場合にcharを返す
-			table.get(char, char)
-			for char in a_string
+		characters = []
+
+		def append_canonical_character(index):
+			character = a_string[index]
+			characters.append(table.get(character, character))
+
+		Interval(0, lambda index: index < len(a_string), lambda index: index + 1).for_each(
+			append_canonical_character
 		)
-		return canonical_string
+
+		return "".join(characters)
 
 	def table(self):
 		"""テーブルを応答する。"""

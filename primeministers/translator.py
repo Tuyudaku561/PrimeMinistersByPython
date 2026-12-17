@@ -41,7 +41,11 @@ class Translator:
 		start_date = datetime.date(int(start_nums[0]), int(start_nums[1]), int(start_nums[2]))
 
 		end_holder = ValueHolder(datetime.date.today())
-		end_str = parts[1].strip() if len(parts) > 1 else ''
+		end_string_holder = ValueHolder('')
+		Condition(lambda: len(parts) > 1).if_true(
+			lambda: end_string_holder.set(parts[1].strip())
+		)
+		end_str = end_string_holder.get()
 		end_nums = re.findall(r'\d+', end_str)
 		Condition(lambda: len(end_nums) >= 3).if_true(
 			lambda: end_holder.set(datetime.date(int(end_nums[0]), int(end_nums[1]), int(end_nums[2])))
