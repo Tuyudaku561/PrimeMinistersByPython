@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 
 """CSV2HTML：総理大臣と徳川幕府の情報「CSV」からWebページ「HTML」を生成。"""
-__author__ = 'AOKI Atsushi'
-__version__ = '1.0.7'
-__date__ = '2021/01/10 (Created: 2016/01/01)'
+__author__ = 'MIYAGAWA Ryo, INOUE Genki, KOJIMA kazuya'
+__version__ = '1.0.8'
+__date__ = '2026/12/19 (Created: 2026/12/19)'
 
 # import datetime
 import os
@@ -98,7 +98,7 @@ class Writer(IO):
 	def write_footer(self, file):
 		"""フッタを書き出す。"""
 		file.write("<hr>")
-		file.write("<div class='right-small'>Created by AOKI Atsushi (CSV2HTML written by Python) 2017/01/11 17:34:25</div>")
+		file.write("<div class='right-small'>Created by "+__author__ +"(CSV2HTML written by Python) "+__date__+"</div>")
 		
 
 	def write_header(self, file):
