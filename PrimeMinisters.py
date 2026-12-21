@@ -12,5 +12,5 @@ import sys
 from primeministers.example import Example
 
 if __name__ == "__main__":
-    an_example = Example()
-    sys.exit(an_example.main())
+	an_example = Example()
+	sys.exit(an_example.main())
