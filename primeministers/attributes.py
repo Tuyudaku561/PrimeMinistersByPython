@@ -144,7 +144,7 @@ class AttributesForPrimeMinisters(Attributes):
 		self._names = [None] * len(self._keys)
 
 	@classmethod
-	def base_directory(cls, *ignore):
+	def base_directory(cls, *_args):
 		"""ベースとなるディレクトリ（ページを生成するためのフォルダ）を応答する。"""
 
 		return super().base_directory("PrimeMinisters")
@@ -222,7 +222,7 @@ class AttributesForTokugawaShogunate(Attributes):
 		self._names = [None] * len(self._keys)
 
 	@classmethod
-	def base_directory(cls, *ignore):
+	def base_directory(cls, *_args):
 		"""ベースとなるディレクトリ（ページを生成するためのフォルダ）を応答する。"""
 
 		return super().base_directory("TokugawaShogunate")

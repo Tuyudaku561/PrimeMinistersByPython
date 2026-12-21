@@ -36,19 +36,20 @@ def ask_yes_no(message):
 	Returns:
 		「はい」なら ``True`` 。
 	"""
-	def gui():
-		import tkinter
-		from tkinter import messagebox
+	try:
+		import tkinter  # pylint: disable=import-outside-toplevel
+		from tkinter import messagebox  # pylint: disable=import-outside-toplevel
+	except ImportError:
+		return input(f"{message} (y/n): ").strip().lower().startswith("y")
+
+	try:
 		root = tkinter.Tk()
 		root.withdraw()
 		try:
 			return messagebox.askyesno("質問", message, parent=root)
 		finally:
 			root.destroy()
-
-	try:
-		return gui()
-	except Exception:
+	except tkinter.TclError:
 		return input(f"{message} (y/n): ").strip().lower().startswith("y")
 
 
@@ -58,19 +59,21 @@ def show_info(message):
 	Args:
 		message: 表示する文。
 	"""
-	def gui():
-		import tkinter
-		from tkinter import messagebox
+	try:
+		import tkinter  # pylint: disable=import-outside-toplevel
+		from tkinter import messagebox  # pylint: disable=import-outside-toplevel
+	except ImportError:
+		print(message)
+		return
+
+	try:
 		root = tkinter.Tk()
 		root.withdraw()
 		try:
 			messagebox.showinfo("情報", message, parent=root)
 		finally:
 			root.destroy()
-
-	try:
-		gui()
-	except Exception:
+	except tkinter.TclError:
 		print(message)
 
 
@@ -151,7 +154,7 @@ def test4():
 
 		Condition(lambda: True).while_true(body)
 	except ConditionSignal as signal:
-		signal.is_return_true(lambda: print())
+		signal.is_return_true(lambda: print())  # pylint: disable=unnecessary-lambda
 
 
 @section
@@ -164,7 +167,7 @@ def test5():
 
 		Interval(100, lambda v: v >= -100, lambda v: v - 1).for_each(body)
 	except IntervalSignal as signal:
-		signal.is_return_true(lambda: print())
+		signal.is_return_true(lambda: print())  # pylint: disable=unnecessary-lambda
 
 
 def main():

@@ -1,7 +1,7 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-from messaging import Condition, Interval
 """CSV2HTML：総理大臣と徳川幕府の情報「CSV」からWebページ「HTML」を生成。"""
+
+from messaging import Condition, Interval
+
 __author__ = 'AOKI Atsushi'
 __version__ = '1.0.7'
 __date__ = '2021/01/10 (Created: 2016/01/01)'
@@ -69,14 +69,11 @@ class Table:
 		"""画像ファイル群をリストにして応答する。"""
 
 		return self._filenames_for_key("image")
-		#(lambda x: x)(self) # NOP
 
 	def thumbnail_filenames(self):#image_filenamesと同じ方法を採用11/15
 		"""縮小画像ファイル群をリストにして応答する。"""
 
 		return self._filenames_for_key("thumbnail")
-		#return (lambda x: x)(self) # answer something
-
 
 	def tuples(self):
 		"""タプル群を応答する。"""

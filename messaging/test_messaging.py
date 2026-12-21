@@ -15,6 +15,8 @@ from .value_holder import ValueHolder
 
 
 class ValueHolderTest(unittest.TestCase):
+	"""Tests for ValueHolder mutations."""
+
 	def test_set_returns_old_value(self):
 		h = ValueHolder(1)
 		self.assertEqual(h.set(2), 1)
@@ -28,6 +30,8 @@ class ValueHolderTest(unittest.TestCase):
 
 
 class ConditionBranchTest(unittest.TestCase):
+	"""Tests for conditional branches and callback dispatch."""
+
 	def test_then_and_else_are_not_mixed_up(self):
 		"""Java版にあった「どちらでもelse側が走る」不具合の回帰テスト。"""
 		log = []
@@ -47,7 +51,7 @@ class ConditionBranchTest(unittest.TestCase):
 		got = []
 		cond = Condition(lambda: True)
 		cond.if_true(lambda: got.append("no-arg"))
-		cond.if_true(lambda c: got.append(c))
+		cond.if_true(got.append)
 		self.assertEqual(got[0], "no-arg")
 		self.assertIs(got[1], cond)
 
@@ -58,6 +62,8 @@ class ConditionBranchTest(unittest.TestCase):
 
 
 class ConditionLoopTest(unittest.TestCase):
+	"""Tests for condition-driven loops and signals."""
+
 	def test_while_true(self):
 		h, log = ValueHolder(0), []
 		Condition(lambda: h.get() < 3).while_true(
@@ -123,10 +129,10 @@ class ConditionLoopTest(unittest.TestCase):
 		outer = Condition(lambda: True)
 		inner = Condition(lambda: True)
 
-		def outer_body(o):
+		def outer_body(outer_condition):
 			def inner_body(_):
 				log.append("inner")
-				o._break_()  # 外側をbreak
+				outer_condition._break_()  # 外側をbreak
 
 			inner.while_true(inner_body)
 			log.append("never")
@@ -136,6 +142,8 @@ class ConditionLoopTest(unittest.TestCase):
 
 
 class IntervalTest(unittest.TestCase):
+	"""Tests for interval iteration and signals."""
+
 	def test_for_each_one_arg(self):
 		log = []
 		Interval(0, lambda v: v < 3, lambda v: v + 1).for_each(log.append)
@@ -180,10 +188,10 @@ class IntervalTest(unittest.TestCase):
 		log = []
 		inner = Interval(0, lambda v: v < 3, lambda v: v + 1)
 
-		def outer_body(a, outer):
-			def inner_body(b):
-				log.append((a, b))
-				Condition(lambda: b == 1).if_true(outer._break_)
+		def outer_body(outer_value, outer_interval):
+			def inner_body(inner_value):
+				log.append((outer_value, inner_value))
+				Condition(lambda: inner_value == 1).if_true(outer_interval._break_)
 
 			inner.for_each(inner_body)
 
@@ -192,7 +200,7 @@ class IntervalTest(unittest.TestCase):
 
 	def test_return_from_interval_inside_condition_loop(self):
 		"""種類の違うシグナル(IntervalSignal)は、Conditionのループを素通りする。"""
-		def body(cond):
+		def body(_cond):
 			Interval(0, lambda v: True, lambda v: v + 1).for_each(lambda v, i: i._return_())
 
 		with self.assertRaises(IntervalSignal):

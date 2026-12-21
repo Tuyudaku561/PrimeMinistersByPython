@@ -18,19 +18,16 @@ from primeministers.table import Table
 from primeministers.tuple import Tuple  # 変更: 出力用レコード生成のために有効化
 from primeministers.writer import Writer
 
-# pylint: disable=R0201
-# R0201: Method could be a function (no-self-use)
-
 class Translator:
 	"""トランスレータ：CSVファイルをHTMLページへと変換するプログラム。"""
 
-	def __init__(self, classOfAttributes):
+	def __init__(self, class_attributes):
 		"""トランスレータのコンストラクタ。"""
 
 		super().__init__()
-		classOfAttributes.flush_base_directory()
-		self._input_table = Table('input', classOfAttributes)
-		self._output_table = Table('output', classOfAttributes)
+		class_attributes.flush_base_directory()
+		self._input_table = Table('input', class_attributes)
+		self._output_table = Table('output', class_attributes)
 
 	def compute_string_of_days(self, period):
 		"""在位日数を計算して、それを文字列にして応答する。"""

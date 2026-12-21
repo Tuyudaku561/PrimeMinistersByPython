@@ -10,8 +10,7 @@ from primeministers.attributes import AttributesForPrimeMinisters
 from primeministers.attributes import AttributesForTokugawaShogunate
 from primeministers.translator import Translator
 
-# pylint: disable=R0201,R0903
-# R0201: Method could be a function (no-self-use)
+# pylint: disable=R0903
 # R0903: Too few public methods (1/2) (too-few-public-methods)
 
 class Example:
@@ -24,7 +23,7 @@ class Example:
 		classes = []
 		classes.append(AttributesForPrimeMinisters)
 		classes.append(AttributesForTokugawaShogunate)
-		
+
 		for class_attributes in classes:
 			Translator.perform(class_attributes)
 

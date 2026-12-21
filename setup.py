@@ -10,10 +10,11 @@ __author__ = 'AOKI Atsushi'
 __version__ = '1.0.7'
 __date__ = '2021/01/10 (Created: 2016/01/24)'
 
-from distutils.core import setup
 import os
 import platform
 import re
+
+from setuptools import setup
 
 setup( \
 	name=re.sub(r"\-[0-9]+\.[0-9]+\.[0-9]+$", "", os.path.basename(os.getcwd())), \

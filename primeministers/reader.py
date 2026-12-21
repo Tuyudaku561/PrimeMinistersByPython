@@ -35,4 +35,3 @@ class Reader(IO):
 			self.table().add(a_tuple)
 
 		Interval(1, lambda row_index: row_index < len(csv_list), lambda row_index: row_index + 1).for_each(add_tuple)
-		
