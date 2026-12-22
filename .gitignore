@@ -4,3 +4,4 @@
 PrimeMinisters.app
 __pycache__/
 .venv/
+pylintresult.txt

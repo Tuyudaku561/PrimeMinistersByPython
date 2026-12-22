@@ -30,8 +30,8 @@ class IO:
 
 		csv_list = []
 
-		with open(filename, encoding="utf-8", newline="") as f:
-			csv_list = list(csv.reader(f))
+		with open(filename, encoding="utf-8", newline="") as csv_file:
+			csv_list = list(csv.reader(csv_file))
 
 		return csv_list # answer something
 
@@ -76,6 +76,6 @@ class IO:
 	def write_csv(self, filename, rows):
 		"""指定されたファイルにCSVとして行たち(rows)を書き出す。"""
 
-		with open(filename, mode="w", encoding="utf-8", newline="") as f:
-			writer = csv.writer(f)
+		with open(filename, mode="w", encoding="utf-8", newline="") as csv_file:
+			writer = csv.writer(csv_file)
 			writer.writerows(rows)

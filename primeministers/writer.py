@@ -11,16 +11,9 @@ import os
 
 from primeministers.io import IO
 from messaging import Condition, Interval, ValueHolder
-# pylint: disable=R0201
-# R0201: Method could be a function (no-self-use)
 
 class Writer(IO):
 	"""ライタ：情報のテーブルをHTMLページとして書き出す。"""
-
-	def __init__(self, output_table):
-		"""ライタのコンストラクタ。HTMLページを基にするテーブルを受け取る。"""
-		super().__init__(output_table)
-		
 
 	def perform(self):
 		"""HTMLページを基にするテーブルから、インデックスファイル(index_html)に書き出す。"""
@@ -93,13 +86,11 @@ class Writer(IO):
 		file.write('</tr>\n')
 		file.write('</tbody>\n')
 		file.write('</table>\n')
-		
 
 	def write_footer(self, file):
 		"""フッタを書き出す。"""
 		file.write("<hr>")
 		file.write("<div class='right-small'>Created by "+__author__ +"(CSV2HTML written by Python) "+__date__+"</div>")
-		
 
 	def write_header(self, file):
 		"""ヘッダを書き出す。"""
@@ -182,4 +173,3 @@ td.center-yellow {
 </style>
 """)
 		file.write("<title>"+ title +"</title>\n")
-		
